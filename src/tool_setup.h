@@ -47,6 +47,24 @@ extern __thread FILE *tool_stderr;
 extern FILE *tool_stderr;
 #endif
 
+#if TARGET_OS_IPHONE
+#include "ios_error.h"
+#undef stderr
+#define stderr thread_stderr
+#undef stdout
+#define stdout thread_stdout
+#undef stdin
+#define stdin thread_stdin
+#undef printf
+#define printf(...) fprintf(thread_stdout, ##__VA_ARGS__)
+#undef STDIN_FILENO
+#define STDIN_FILENO fileno(thread_stdin)
+#undef STDOUT_FILENO
+#define STDOUT_FILENO fileno(thread_stdout)
+#undef STDERR_FILENO
+#define STDERR_FILENO fileno(thread_stderr)
+#endif
+
 /*
  * curl tool certainly uses libcurl's external interface.
  */

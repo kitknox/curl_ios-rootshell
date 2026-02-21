@@ -23,6 +23,17 @@
  ***************************************************************************/
 #include "curl_setup.h"
 
+#include <TargetConditionals.h>
+#if TARGET_OS_IPHONE
+#include <stdio.h>
+extern __thread FILE* thread_stdout;
+extern __thread FILE* thread_stderr;
+#undef stdout
+#define stdout thread_stdout
+#undef stderr
+#define stderr thread_stderr
+#endif
+
 #include "curlx/dynbuf.h"
 #include "curl_printf.h"
 #include "curlx/strparse.h"
