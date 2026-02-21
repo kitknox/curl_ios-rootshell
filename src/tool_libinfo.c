@@ -172,6 +172,7 @@ CURLcode get_libcurl_info(void)
   }
 
   /* Identify features we are interested in. */
+  feature_count = 0;
   for(builtin = feature_names; *builtin; builtin++) {
     const struct feature_name_presentp *p;
 
