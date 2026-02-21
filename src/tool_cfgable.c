@@ -220,6 +220,11 @@ CURLcode globalconf_init(void)
 {
   CURLcode result = CURLE_OK;
   global = &globalconf;
+#if TARGET_OS_IPHONE
+  /* Zero out the struct so stale pointers from a previous curl_main()
+     invocation on this thread do not cause double-frees in cleanup. */
+  memset(&globalconf, 0, sizeof(globalconf));
+#endif
 
 #ifdef __DJGPP__
   /* stop stat() wasting time */
