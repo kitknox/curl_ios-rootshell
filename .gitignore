@@ -72,3 +72,7 @@ libstandaloneengine.a
 tests/string
 tests/config
 tests/ech-log/
+
+# ios build artifacts
+.build/
+xcfs/.build/
