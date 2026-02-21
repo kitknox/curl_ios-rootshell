@@ -435,7 +435,7 @@ func createFrameworkBundle(
             <key>CFBundleExecutable</key>
             <string>\(name)</string>
             <key>CFBundleIdentifier</key>
-            <string>com.curl.\(name)</string>
+            <string>com.curl.curl-ios</string>
             <key>CFBundleInfoDictionaryVersion</key>
             <string>6.0</string>
             <key>CFBundleName</key>
