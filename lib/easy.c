@@ -77,9 +77,22 @@
 
 #include "easy_lock.h"
 
+#include <TargetConditionals.h>
+#if TARGET_OS_IPHONE
+#include <stdio.h>
+extern __thread FILE* thread_stderr;
+#undef stderr
+#define stderr thread_stderr
+#endif
+
 /* true globals -- for curl_global_init() and curl_global_cleanup() */
+#if TARGET_OS_IPHONE
+static __thread unsigned int  initialized;
+static __thread long          easy_init_flags;
+#else
 static unsigned int  initialized;
 static long          easy_init_flags;
+#endif
 
 #ifdef GLOBAL_INIT_IS_THREADSAFE
 

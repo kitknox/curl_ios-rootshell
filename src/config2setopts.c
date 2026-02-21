@@ -111,8 +111,13 @@ static int sockopt_callback(void *clientp, curl_socket_t curlfd,
 /* return current SSL backend name, chop off multissl */
 static char *ssl_backend(void)
 {
+#if TARGET_OS_IPHONE
+  static __thread char ssl_ver[80] = "no ssl";
+  static __thread bool already = FALSE;
+#else
   static char ssl_ver[80] = "no ssl";
   static bool already = FALSE;
+#endif
   if(!already) { /* if there is no existing version */
     const char *v = curl_version_info(CURLVERSION_NOW)->ssl_version;
     if(v)

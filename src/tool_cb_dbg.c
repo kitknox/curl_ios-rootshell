@@ -188,8 +188,13 @@ int tool_debug_cb(CURL *handle, curl_infotype type,
   }
 
   if(global->tracetype == TRACE_PLAIN) {
+#if TARGET_OS_IPHONE
+    static __thread bool newl = FALSE;
+    static __thread bool traced_data = FALSE;
+#else
     static bool newl = FALSE;
     static bool traced_data = FALSE;
+#endif
 
     switch(type) {
     case CURLINFO_HEADER_OUT:

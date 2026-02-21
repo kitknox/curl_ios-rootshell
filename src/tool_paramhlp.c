@@ -37,7 +37,11 @@ struct getout *new_getout(struct OperationConfig *config)
   struct getout *node = curlx_calloc(1, sizeof(struct getout));
   struct getout *last = config->url_last;
   if(node) {
+#if TARGET_OS_IPHONE
+    static __thread int outnum = 0;
+#else
     static int outnum = 0;
+#endif
 
     /* append this new node last in the list */
     if(last)

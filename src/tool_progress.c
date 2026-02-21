@@ -121,10 +121,18 @@ UNITTEST void time2str(char *r, size_t rlen, curl_off_t seconds)
   }
 }
 
+#include <TargetConditionals.h>
+#if TARGET_OS_IPHONE
+static __thread curl_off_t all_dltotal = 0;
+static __thread curl_off_t all_ultotal = 0;
+static __thread curl_off_t all_dlalready = 0;
+static __thread curl_off_t all_ulalready = 0;
+#else
 static curl_off_t all_dltotal = 0;
 static curl_off_t all_ultotal = 0;
 static curl_off_t all_dlalready = 0;
 static curl_off_t all_ulalready = 0;
+#endif
 
 struct speedcount {
   curl_off_t dl;
@@ -132,9 +140,15 @@ struct speedcount {
   struct curltime stamp;
 };
 #define SPEEDCNT 10
+#if TARGET_OS_IPHONE
+static __thread unsigned int speedindex;
+static __thread bool indexwrapped;
+static __thread struct speedcount speedstore[SPEEDCNT];
+#else
 static unsigned int speedindex;
 static bool indexwrapped;
 static struct speedcount speedstore[SPEEDCNT];
+#endif
 
 static void add_offt(curl_off_t *val, curl_off_t add)
 {
@@ -151,8 +165,13 @@ static void add_offt(curl_off_t *val, curl_off_t add)
 */
 bool progress_meter(CURLM *multi, struct curltime *start, bool final)
 {
+#if TARGET_OS_IPHONE
+  static __thread struct curltime stamp;
+  static __thread bool header = FALSE;
+#else
   static struct curltime stamp;
   static bool header = FALSE;
+#endif
   struct curltime now;
   timediff_t diff;
 

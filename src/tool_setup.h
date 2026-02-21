@@ -39,7 +39,13 @@
 
 #include "curl_setup.h" /* from the lib directory */
 
+#include <TargetConditionals.h>
+
+#if TARGET_OS_IPHONE
+extern __thread FILE *tool_stderr;
+#else
 extern FILE *tool_stderr;
+#endif
 
 /*
  * curl tool certainly uses libcurl's external interface.
@@ -51,7 +57,7 @@ extern FILE *tool_stderr;
  * Platform specific stuff.
  */
 
-#ifdef macintosh
+#if defined(macintosh) || (defined(__APPLE__) && TARGET_OS_IPHONE)
 #  define main(x, y) curl_main(x, y)
 #endif
 

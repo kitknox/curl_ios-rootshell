@@ -41,6 +41,23 @@
 #include "tool_main.h"
 #include "tool_stderr.h"
 
+#include <TargetConditionals.h>
+#if TARGET_OS_IPHONE
+#include "ios_error.h"
+#undef stderr
+#define stderr thread_stderr
+#undef stdout
+#define stdout thread_stdout
+#undef printf
+#define printf(...) fprintf(thread_stdout, ##__VA_ARGS__)
+#undef STDIN_FILENO
+#define STDIN_FILENO fileno(thread_stdin)
+#undef STDOUT_FILENO
+#define STDOUT_FILENO fileno(thread_stdout)
+#undef STDERR_FILENO
+#define STDERR_FILENO fileno(thread_stderr)
+#endif
+
 #ifdef __VMS
 /*
  * vms_show is a global variable, used in main() as parameter for
@@ -140,7 +157,12 @@ static void memory_tracking_init(void)
 #endif
 int wmain(int argc, wchar_t *argv[])
 #else
+
+#if TARGET_OS_IPHONE
+int curl_main(int argc, char *argv[])
+#else
 int main(int argc, char *argv[])
+#endif
 #endif
 {
   CURLcode result = CURLE_OK;

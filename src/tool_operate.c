@@ -2036,9 +2036,11 @@ static CURLcode serial_transfers(CURLSH *share)
 static CURLcode is_using_schannel(int *pusing)
 {
   CURLcode result = CURLE_OK;
-  static int using_schannel = -1; /* -1 = not checked
-                                     0 = nope
-                                     1 = yes */
+#if TARGET_OS_IPHONE
+  static __thread int using_schannel = -1; /* -1 = not checked, 0 = nope, 1 = yes */
+#else
+  static int using_schannel = -1; /* -1 = not checked, 0 = nope, 1 = yes */
+#endif
   if(using_schannel == -1) {
     CURL *curltls = curl_easy_init();
     /* The TLS backend remains, so keep the info */

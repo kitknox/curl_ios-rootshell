@@ -827,8 +827,13 @@ static int findarg(const void *a, const void *b)
 
 const struct LongShort *findshortopt(char letter)
 {
+#if TARGET_OS_IPHONE
+  static __thread const struct LongShort *singles[128 - ' '];
+  static __thread bool singles_done = FALSE;
+#else
   static const struct LongShort *singles[128 - ' ']; /* ASCII => pointer */
   static bool singles_done = FALSE;
+#endif
   if((letter >= 127) || (letter <= ' '))
     return NULL;
 

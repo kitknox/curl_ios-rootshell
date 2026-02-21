@@ -30,8 +30,14 @@
 #include "tool_main.h"
 #include "tool_msgs.h"
 
+#include <TargetConditionals.h>
+#if TARGET_OS_IPHONE
+static __thread struct GlobalConfig globalconf;
+__thread struct GlobalConfig *global;
+#else
 static struct GlobalConfig globalconf;
 struct GlobalConfig *global;
+#endif
 
 struct OperationConfig *config_alloc(void)
 {

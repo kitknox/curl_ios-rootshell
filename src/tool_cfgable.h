@@ -39,7 +39,12 @@
     (ptr) = NULL;          \
   } while(0)
 
+#include <TargetConditionals.h>
+#if TARGET_OS_IPHONE
+extern __thread struct GlobalConfig *global;
+#else
 extern struct GlobalConfig *global;
+#endif
 
 struct State {
   struct getout *urlnode;

@@ -26,12 +26,22 @@
 #include "tool_stderr.h"
 #include "tool_msgs.h"
 
+#include <TargetConditionals.h>
+#if TARGET_OS_IPHONE
+#include "ios_error.h"
+__thread FILE *tool_stderr;
+#else
 FILE *tool_stderr;
+#endif
 
 void tool_init_stderr(void)
 {
+#if TARGET_OS_IPHONE
+  tool_stderr = thread_stderr;
+#else
   /* !checksrc! disable STDERR 1 */
   tool_stderr = stderr;
+#endif
 }
 
 void tool_set_stderr_file(const char *filename)
