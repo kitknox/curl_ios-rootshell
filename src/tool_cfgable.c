@@ -281,7 +281,11 @@ void globalconf_free(void)
 {
   /* Cleanup the easy handle */
   /* Main cleanup */
+#if !TARGET_OS_IPHONE
+  /* On iOS, skip global cleanup because the process persists and curl_main
+     may be called again. OpenSSL cannot be re-initialized after cleanup. */
   curl_global_cleanup();
+#endif
   free_globalconfig();
 
   /* Free the OperationConfig structures */
