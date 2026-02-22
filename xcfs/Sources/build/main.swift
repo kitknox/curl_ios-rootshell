@@ -150,7 +150,8 @@ func findOpenSSLLibs(for platform: PlatformConfig) -> (ssl: String, crypto: Stri
     let sourceRoot = FileManager.default.currentDirectoryPath
     let sslRoot = URL(fileURLWithPath: sourceRoot)
         .deletingLastPathComponent()
-        .appendingPathComponent("libssh2-for-iOS")
+        .appendingPathComponent("openssl_ios")
+        .appendingPathComponent(".build")
         .path
 
     let sslLib = "\(sslRoot)/libssl.xcframework/\(platform.opensslSlice)/libssl.a"
@@ -534,7 +535,7 @@ for platform in platforms {
 
     guard let opensslLibs = findOpenSSLLibs(for: platform) else {
         print("Skipping \(platform.name): OpenSSL libraries not found")
-        print("  Expected at: ../libssh2-for-iOS/libssl.xcframework/\(platform.opensslSlice)/")
+        print("  Expected at: ../openssl_ios/.build/libssl.xcframework/\(platform.opensslSlice)/")
         continue
     }
 
