@@ -77,6 +77,11 @@ int xferinfo_cb(void *clientp,
   if(per->abort)
     return 1;
 
+#if TARGET_OS_IPHONE
+  if(ios_sessionCancelRequested())
+    return 1;
+#endif
+
   if(config->readbusy) {
     config->readbusy = FALSE;
     curl_easy_pause(per->curl, CURLPAUSE_CONT);

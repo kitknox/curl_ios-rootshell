@@ -23,6 +23,11 @@
  ***************************************************************************/
 #include "curl_setup.h"
 
+#if TARGET_OS_IPHONE
+#include <stdbool.h>
+extern bool ios_sessionCancelRequested(void);
+#endif
+
 #include "urldata.h"
 #include "curl_trc.h"
 #include "multiif.h"
@@ -608,6 +613,12 @@ static void progress_meter(struct Curl_easy *data)
  */
 static CURLcode pgrsupdate(struct Curl_easy *data, bool showprogress)
 {
+#if TARGET_OS_IPHONE
+  if(ios_sessionCancelRequested()) {
+    failf(data, "Callback aborted");
+    return CURLE_ABORTED_BY_CALLBACK;
+  }
+#endif
   if(!data->progress.hide) {
     if(data->set.fxferinfo) {
       int result;

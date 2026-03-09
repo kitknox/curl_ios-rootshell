@@ -1903,10 +1903,29 @@ static CURLcode parallel_transfers(CURLSH *share)
         }
       }
 
+#if TARGET_OS_IPHONE
+      {
+        int cfd = ios_sessionCancelFD();
+        if(cfd >= 0) {
+          struct curl_waitfd cancel_wfd;
+          cancel_wfd.fd = cfd;
+          cancel_wfd.events = CURL_WAIT_POLLIN;
+          cancel_wfd.revents = 0;
+          s->mcode = curl_multi_poll(s->multi, &cancel_wfd, 1, 1000, NULL);
+        }
+        else
+          s->mcode = curl_multi_poll(s->multi, NULL, 0, 1000, NULL);
+      }
+#else
       s->mcode = curl_multi_poll(s->multi, NULL, 0, 1000, NULL);
+#endif
       if(!s->mcode)
         s->mcode = curl_multi_perform(s->multi, &s->still_running);
 
+#if TARGET_OS_IPHONE
+      if(!s->wrapitup && ios_sessionCancelRequested())
+        s->wrapitup = TRUE;
+#endif
       progress_meter(s->multi, &s->start, FALSE);
     }
 

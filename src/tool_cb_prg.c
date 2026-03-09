@@ -122,12 +122,19 @@ int tool_progress_cb(void *clientp,
                      curl_off_t dltotal, curl_off_t dlnow,
                      curl_off_t ultotal, curl_off_t ulnow)
 {
-  struct curltime now = curlx_now();
   struct per_transfer *per = clientp;
   struct OperationConfig *config = per->config;
   struct ProgressData *bar = &per->progressbar;
+  struct curltime now;
   curl_off_t total;
   curl_off_t point;
+
+#if TARGET_OS_IPHONE
+  if(ios_sessionCancelRequested())
+    return 1;
+#endif
+
+  now = curlx_now();
 
   /* Calculate expected transfer size. initial_size can be less than zero when
      indicating that we are expecting to get the filesize from the remote */

@@ -128,6 +128,15 @@ static void memory_tracking_init(void)
 #  define memory_tracking_init() tool_nop_stmt
 #endif
 
+#if TARGET_OS_IPHONE
+/* Empty SIGINT handler registered via ios_signal so ios_system sends
+   pthread_kill(SIGINT) on cancellation, interrupting blocking syscalls. */
+static void ios_curl_sigint_handler(int sig)
+{
+  (void)sig;
+}
+#endif
+
 /*
 ** curl tool main function.
 */
@@ -181,6 +190,14 @@ int main(int argc, char *argv[])
   if(!curl_getenv("CURL_SIGPIPE_DEBUG"))
 #endif
   (void)signal(SIGPIPE, SIG_IGN);
+#endif
+
+#if TARGET_OS_IPHONE
+  /* Register a SIGINT handler via ios_signal so that ios_system knows to
+     send SIGINT via pthread_kill when cancellation is requested. This
+     interrupts blocking poll/select calls inside libcurl, allowing the
+     progress callback to run and detect cancellation. */
+  ios_signal(SIGINT, ios_curl_sigint_handler);
 #endif
 
   /* Initialize memory tracking */
