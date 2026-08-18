@@ -132,10 +132,11 @@ func minVersionFlag(for platform: PlatformConfig, arch: String) -> String {
 
 func findIosSystemFramework(for platform: PlatformConfig) -> String? {
     let sourceRoot = FileManager.default.currentDirectoryPath
-    let iosSystemRoot = URL(fileURLWithPath: sourceRoot)
-        .deletingLastPathComponent()
-        .appendingPathComponent("ios_system")
-        .path
+    let iosSystemRoot = ProcessInfo.processInfo.environment["IOS_SYSTEM_SOURCE_DIR"]
+        ?? URL(fileURLWithPath: sourceRoot)
+            .deletingLastPathComponent()
+            .appendingPathComponent("ios_system")
+            .path
 
     let xcframeworkPath = "\(iosSystemRoot)/.build/ios_system/ios_system.xcframework"
     let slicePath = "\(xcframeworkPath)/\(platform.iosSystemSlice)"
@@ -148,9 +149,12 @@ func findIosSystemFramework(for platform: PlatformConfig) -> String? {
 
 func findOpenSSLLibs(for platform: PlatformConfig) -> (ssl: String, crypto: String, includeDir: String)? {
     let sourceRoot = FileManager.default.currentDirectoryPath
-    let sslRoot = URL(fileURLWithPath: sourceRoot)
-        .deletingLastPathComponent()
-        .appendingPathComponent("openssl_ios")
+    let opensslIosRoot = ProcessInfo.processInfo.environment["OPENSSL_IOS_SOURCE_DIR"]
+        ?? URL(fileURLWithPath: sourceRoot)
+            .deletingLastPathComponent()
+            .appendingPathComponent("openssl_ios")
+            .path
+    let sslRoot = URL(fileURLWithPath: opensslIosRoot)
         .appendingPathComponent(".build")
         .path
 

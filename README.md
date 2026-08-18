@@ -1,3 +1,67 @@
+# curl for rootshell
+
+This repository is the [rootshell](https://www.rootshell.com)-maintained fork
+of [curl/curl](https://github.com/curl/curl). It packages the existing
+rootshell curl command as a public Swift binary package and preserves the
+ios_system stream routing, repeated-invocation safety, and cooperative
+cancellation required by rootshell. The fork is maintained independently and
+does not automatically track subsequent upstream changes.
+
+The `curl_ios` framework includes curl 8.19.0-DEV, OpenSSL 3.5.4, and a pinned
+nghttp2 checkout. It dynamically links the host application's `ios_system`
+framework and supports:
+
+- iOS devices and arm64 simulators
+- Mac Catalyst on arm64 and x86_64
+- visionOS devices and arm64 simulators
+
+## Swift Package Manager
+
+Add `https://github.com/kitknox/curl_ios-rootshell.git` with an exact
+dependency on `0.1.0`, then link the `curl_ios` product. The package downloads
+the public `curl_ios.xcframework.zip` release asset.
+
+```swift
+.package(
+    url: "https://github.com/kitknox/curl_ios-rootshell.git",
+    exact: "0.1.0"
+)
+```
+
+The host must also link rootshell's `ios_system` product, which supplies the
+per-session streams and cancellation symbols used by `curl_main`.
+
+## Apple framework development
+
+Initialize the pinned nghttp2 source and place the `ios_system` and
+`openssl_ios` checkouts beside this repository:
+
+```bash
+git submodule update --init
+cd ../ios_system
+swift run --package-path xcfs build ios_system
+cd ../openssl_ios
+OPENSSL_SOURCE_DIR=../openssl ./build.sh
+cd ../curl_ios
+swift run --package-path xcfs build
+```
+
+`IOS_SYSTEM_SOURCE_DIR` and `OPENSSL_IOS_SOURCE_DIR` can override the sibling
+checkout locations. Generated frameworks and archives remain under the
+ignored `.build` directory.
+
+Release maintainers publish a clean, audited build with:
+
+```bash
+./scripts/release-rootshell.sh v0.1.0
+```
+
+Report rootshell application problems in the
+[rootshell issue tracker](https://github.com/kitknox/rootshell-app/issues).
+Report reproducible upstream curl problems to the upstream project.
+
+---
+
 <!--
 Copyright (C) Daniel Stenberg, <daniel@haxx.se>, et al.
 
