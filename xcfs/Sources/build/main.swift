@@ -289,6 +289,7 @@ func buildCurl(sourceRoot: String, platform: PlatformConfig, arch: String,
           -DHAVE_POSIX_STRERROR_R=1 \
           -DHAVE_CLOCK_GETTIME_MONOTONIC=1 \
           -DHAVE_BUILTIN_AVAILABLE=1 \
+          -DHAVE_PIPE2=0 \
           -DCMAKE_C_FLAGS="\(cmakeCFlags)" \
           \(extraCMakeFlags) \
           -G "Unix Makefiles"
