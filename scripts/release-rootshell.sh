@@ -108,11 +108,11 @@ done
 }
 
 device_binary="$xcframework/ios-arm64/curl_ios.framework/curl_ios"
-nm -gU "$device_binary" | grep -q ' _curl_main$' || {
+nm -gU "$device_binary" | grep ' _curl_main$' >/dev/null || {
     echo "error: curl_main is not exported" >&2
     exit 1
 }
-xcrun otool -L "$device_binary" | grep -q '@rpath/ios_system.framework/ios_system' || {
+xcrun otool -L "$device_binary" | grep '@rpath/ios_system.framework/ios_system' >/dev/null || {
     echo "error: ios_system runtime dependency is missing" >&2
     exit 1
 }
