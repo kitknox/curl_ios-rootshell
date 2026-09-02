@@ -36,7 +36,7 @@
 
 #include <curl/curl.h>
 
-static size_t write_cb(void *ptr, size_t size, size_t nmemb, void *stream)
+static size_t write_cb(char *ptr, size_t size, size_t nmemb, void *stream)
 {
   size_t written = fwrite(ptr, size, nmemb, (FILE *)stream);
   return written;
@@ -44,7 +44,7 @@ static size_t write_cb(void *ptr, size_t size, size_t nmemb, void *stream)
 
 int main(int argc, const char *argv[])
 {
-  static const char *pagefilename = "page.out";
+  static const char pagefilename[] = "page.out";
 
   CURLcode result;
   CURL *curl;
@@ -74,7 +74,7 @@ int main(int argc, const char *argv[])
     /* disable progress meter, set to 0L to enable it */
     curl_easy_setopt(curl, CURLOPT_NOPROGRESS, 1L);
 
-    /* send all data to this function  */
+    /* send all data to this function */
     curl_easy_setopt(curl, CURLOPT_WRITEFUNCTION, write_cb);
 
     /* open the file */

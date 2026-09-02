@@ -78,22 +78,22 @@ static CURLcode test_unit2605(const char *arg)
       curl_off_t start;
       curl_off_t size;
       CURLcode result;
-      curl_mprintf("%u: '%s' (file size: %" FMT_OFF_T ")\n", i, list[i].r,
+      curl_mprintf("%d: '%s' (file size: %" FMT_OFF_T ")\n", i, list[i].r,
                    list[i].filesize);
       result = Curl_ssh_range(curl, list[i].r, list[i].filesize, &start,
                               &size);
       if(result != list[i].result) {
-        curl_mprintf("... returned %d\n", result);
+        curl_mprintf("... returned %d\n", (int)result);
         unitfail++;
       }
       if(!result) {
         if(start != list[i].start) {
-          curl_mprintf("... start (%" FMT_OFF_T ") was not %" FMT_OFF_T " \n",
+          curl_mprintf("... start (%" FMT_OFF_T ") was not %" FMT_OFF_T "\n",
                        start, list[i].start);
           unitfail++;
         }
         if(size != list[i].size) {
-          curl_mprintf("... size (%" FMT_OFF_T ") was not %" FMT_OFF_T " \n",
+          curl_mprintf("... size (%" FMT_OFF_T ") was not %" FMT_OFF_T "\n",
                        size, list[i].size);
           unitfail++;
         }

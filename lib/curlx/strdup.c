@@ -21,13 +21,13 @@
  * SPDX-License-Identifier: curl
  *
  ***************************************************************************/
-#include "../curl_setup.h"
+#include "curl_setup.h"
 
 #ifdef _WIN32
 #include <wchar.h>
 #endif
 
-#include "strdup.h"
+#include "curlx/strdup.h"
 
 #ifdef _WIN32
 /***************************************************************************
@@ -93,4 +93,31 @@ void *curlx_memdup0(const char *src, size_t length)
   }
   buf[length] = 0;
   return buf;
+}
+
+#ifdef USE_CURLX_MEMZERO
+static void *(* const volatile p_curlx_memset)(void *buf, int val,
+                                               size_t size) = memset;
+
+/* Local fallback in case there is no system function to securely zero a memory
+   buffer. */
+void curlx_memzero_low(void *buf, size_t size)
+{
+  if(buf)
+    p_curlx_memset(buf, 0, size);
+}
+#endif
+
+/* Fill 'buf' with zeroes. */
+void curlx_memzero(void *buf, size_t size)
+{
+  if(buf)
+    curlx_memzero_low(buf, size);
+}
+
+/* Fill 'buf' with zeroes, where 'buf' is null-terminated. */
+void curlx_strzero(void *buf)
+{
+  if(buf)
+    curlx_memzero_low(buf, strlen(buf));
 }

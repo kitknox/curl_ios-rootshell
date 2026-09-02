@@ -449,7 +449,7 @@ func createFrameworkBundle(
             <key>CFBundlePackageType</key>
             <string>FMWK</string>
             <key>CFBundleShortVersionString</key>
-            <string>8.19.0</string>
+            <string>8.22.0</string>
             <key>CFBundleSupportedPlatforms</key>
             <array>
                 <string>\(platform.supportedPlatformKey)</string>
@@ -651,7 +651,7 @@ let releaseNotes = """
 
     ## Build Info
 
-    - curl version: 8.19.0-DEV
+    - curl version: 8.22.0
     - OpenSSL: 3.5.4
     - nghttp2: 1.68.90
     - HTTP/2 support: yes

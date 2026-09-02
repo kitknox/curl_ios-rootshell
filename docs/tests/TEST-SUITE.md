@@ -22,14 +22,14 @@ To run the tests faster, pass the -j (parallelism) flag:
 
     make test TFLAGS="-j10"
 
-"make test" builds the test suite support code and invokes the 'runtests.pl'
+`make test` builds the test suite support code and invokes the `runtests.pl`
 perl script to run all the tests. The value of `TFLAGS` is passed directly
-to 'runtests.pl'.
+to `runtests.pl`.
 
 When you run tests via make, the flags `-a` and `-s` are passed, meaning to
 continue running tests even after one fails, and to emit short output.
 
-If you would like to not use those flags, you can run 'runtests.pl'
+If you would like to not use those flags, you can run `runtests.pl`
 directly. You must `chdir` into the tests directory, then you can run it
 like so:
 
@@ -37,10 +37,8 @@ like so:
 
 You must have run `make test` at least once first to build the support code.
 
-To see what flags are available for runtests.pl, and what output it emits,
-run:
-
-    man ./docs/runtests.1
+To see what flags are available for `runtests.pl`, and what output it emits,
+see `docs/runtests.md`.
 
 After a test fails, examine the tests/log directory for stdout, stderr, and
 output from the servers used in the test.
@@ -138,7 +136,7 @@ set to identify the IP address and port number of the DNS server to use.
   host information
 
 - curl built to use `getaddrinfo()` for resolving *and* is built with c-ares
-  1.26.0 or later, gets a special work-around. In such builds, when the
+  1.26.0 or later, gets a special workaround. In such builds, when the
   environment variable is set, curl instead invokes a getaddrinfo wrapper
   that emulates the function and acknowledges the DNS server environment
   variable. This way, the getaddrinfo-using code paths in curl are verified,
@@ -190,12 +188,15 @@ that memory leaks do not occur even in those situations. It can help to
 compile curl with `CPPFLAGS=-DMEMDEBUG_LOG_SYNC` when using this option, to
 ensure that the memory log file is properly written even if curl crashes.
 
+If a specific test takes a long time to run in memory test mode, you can
+disable it individually by adding `!torture` to its `<features>` section.
+
 ### Debug
 
 If a test case fails, you can conveniently get the script to invoke the
 debugger (gdb) for you with the server running and the same command line
-parameters that failed. Just invoke `runtests.pl <test number> -g` and then
-just type 'run' in the debugger to perform the command through the debugger.
+parameters that failed. Invoke `runtests.pl <test number> -g` and then
+type 'run' in the debugger to perform the command through the debugger.
 
 ### Logs
 
@@ -275,10 +276,10 @@ New tests are added by finding a free number in `tests/data/Makefile.am`.
 
 ## Write tests
 
-Here's a quick description on writing test cases. We basically have three
-kinds of tests: the ones that test the curl tool, the ones that build small
-applications and test libcurl directly and the unit tests that test
-individual (possibly internal) functions.
+Here's a quick description on writing test cases. We have three kinds of
+tests: the ones that test the curl tool, the ones that build small
+applications and test libcurl directly and the unit tests that test individual
+(possibly internal) functions.
 
 ### test data
 
@@ -286,9 +287,9 @@ Each test has a master file that controls all the test data. What to read,
 what the protocol exchange should look like, what exit code to expect and
 what command line arguments to use etc.
 
-These files are `tests/data/test[num]` where `[num]` is just a unique
-identifier described above, and the XML-like file format of them is
-described in the separate [`FILEFORMAT`](FILEFORMAT.md) document.
+These files are `tests/data/test[num]` where `[num]` is a unique identifier
+described above, and the XML-like file format of them is described in the
+separate [`FILEFORMAT`](FILEFORMAT.md) document.
 
 ### curl tests
 

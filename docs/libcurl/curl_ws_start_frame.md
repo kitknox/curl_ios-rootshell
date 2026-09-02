@@ -43,16 +43,15 @@ To send larger frames or frames of a different type, call
 curl_ws_start_frame() from within the read function and then return
 the data belonging to the frame.
 
-The function fails, if a previous frame has not been completely
-read yet. Also it fails in *CURLWS_RAW_MODE*.
+The function fails, if a previous frame has not been completely read yet. Also
+it fails in *CURLWS_RAW_MODE*.
 
-The read function in libcurl usually treats a return value of 0
-as the end of file indication and stops any further reads. This
-would prevent sending WebSocket frames of length 0.
+The read function in libcurl usually treats a return value of 0 as the end of
+file indication and stops any further reads. This would prevent sending
+WebSocket frames of length 0.
 
-If the read function calls `curl_ws_start_frame()` however, a return
-value of 0 is *not* treated as an end of file and libcurl calls
-the read function again.
+If the read function calls `curl_ws_start_frame()`, a return value of 0 is
+*not* treated as an end of file and libcurl calls the read function again.
 
 # FLAGS
 
@@ -67,7 +66,7 @@ Supports all flags documented in curl_ws_meta(3).
 
 struct read_ctx {
   CURL *easy;
-  char *message;
+  const char *message;
   size_t msg_len;
   size_t nsent;
 };
@@ -84,7 +83,7 @@ static size_t readcb(char *buf, size_t nitems, size_t buflen, void *p)
     result = curl_ws_start_frame(ctx->easy, CURLWS_TEXT,
                                  (curl_off_t)ctx->msg_len);
     if(result != CURLE_OK) {
-      fprintf(stderr, "error starting frame: %d\n", result);
+      fprintf(stderr, "error starting frame: %d\n", (int)result);
       return CURL_READFUNC_ABORT;
     }
   }
