@@ -46,7 +46,7 @@ git submodule status | grep -q '^+' && {
     exit 1
 }
 
-for command in gh swift xcodebuild cmake; do
+for command in gh swift xcodebuild cmake python3; do
     command -v "$command" >/dev/null || {
         echo "error: required command not found: $command" >&2
         exit 1
@@ -65,6 +65,12 @@ done
     exit 1
 }
 
+git -C "$openssl_ios_repo" diff --quiet && git -C "$openssl_ios_repo" diff --cached --quiet || {
+    echo "error: release requires a clean OpenSSL wrapper worktree" >&2
+    exit 1
+}
+openssl_wrapper_revision="$(git -C "$openssl_ios_repo" rev-parse HEAD)"
+
 ios_system_revision="$(git -C "$ios_system_repo" rev-parse 'v0.1.0^{commit}')"
 openssl_revision="$(git -C "$openssl_repo" rev-parse 'openssl-3.5.4^{commit}')"
 temp_root="$(mktemp -d "${TMPDIR:-/tmp}/curl-rootshell-release.XXXXXX")"
@@ -79,6 +85,9 @@ echo "Building ios_system at $ios_system_revision"
 
 echo "Building OpenSSL at $openssl_revision"
 OPENSSL_SOURCE_DIR="$temp_root/openssl" "$openssl_ios_repo/build.sh"
+
+python3 "$script_dir/verify-apple-compatibility.py" \
+    --openssl-build "$openssl_ios_repo/.build"
 
 echo "Building curl"
 IOS_SYSTEM_SOURCE_DIR="$temp_root/ios_system" \
@@ -116,6 +125,10 @@ xcrun otool -L "$device_binary" | grep '@rpath/ios_system.framework/ios_system' 
     echo "error: ios_system runtime dependency is missing" >&2
     exit 1
 }
+
+python3 "$script_dir/verify-apple-compatibility.py" --xcframework "$xcframework"
+
+printf '\nOpenSSL wrapper revision: `%s`\n' "$openssl_wrapper_revision" >> "$release_notes"
 
 checksum="$(swift package compute-checksum "$asset")"
 VERSION="$version" CHECKSUM="$checksum" perl -0pi -e '

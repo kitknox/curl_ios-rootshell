@@ -18,13 +18,13 @@ framework and supports:
 ## Swift Package Manager
 
 Add `https://github.com/kitknox/curl_ios-rootshell.git` with an exact
-dependency on `0.2.0`, then link the `curl_ios` product. The package downloads
+dependency on `0.2.1`, then link the `curl_ios` product. The package downloads
 the public `curl_ios.xcframework.zip` release asset.
 
 ```swift
 .package(
     url: "https://github.com/kitknox/curl_ios-rootshell.git",
-    exact: "0.2.0"
+    exact: "0.2.1"
 )
 ```
 
@@ -50,10 +50,22 @@ swift run --package-path xcfs build
 checkout locations. Generated frameworks and archives remain under the
 ignored `.build` directory.
 
+The release gate checks every OpenSSL object's deployment metadata, all framework
+slices and dSYMs, and the iOS device atomic routines. It rejects binaries compiled
+for a newer CPU baseline even if the final framework advertises an older OS.
+To run it on local build output:
+
+```bash
+python3 scripts/test_apple_compatibility.py
+python3 scripts/verify-apple-compatibility.py \
+  --openssl-build ../openssl_ios/.build \
+  --xcframework .build/curl_ios.xcframework
+```
+
 Release maintainers publish a clean, audited build with:
 
 ```bash
-./scripts/release-rootshell.sh v0.2.0
+./scripts/release-rootshell.sh v0.2.1
 ```
 
 Report rootshell application problems in the

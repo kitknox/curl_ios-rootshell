@@ -649,6 +649,12 @@ let releaseNotes = """
     - visionOS (arm64)
     - visionOS Simulator (arm64)
 
+    ## Compatibility
+
+    OpenSSL is compiled with explicit deployment targets for every platform.
+    This fixes an illegal-instruction crash when curl initializes OpenSSL on
+    older supported iPads, including the A10-based seventh-generation iPad.
+
     ## Build Info
 
     - curl version: 8.22.0
