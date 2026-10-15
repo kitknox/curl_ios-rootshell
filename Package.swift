@@ -14,8 +14,8 @@ let package = Package(
     targets: [
         .binaryTarget(
             name: "curl_ios",
-            url: "https://github.com/kitknox/curl_ios-rootshell/releases/download/v0.2.1/curl_ios.xcframework.zip",
-            checksum: "551916152365d065b68a1ddd119bdc674d3ea7c508b603e915973b41ff651393"
+            url: "https://github.com/kitknox/curl_ios-rootshell/releases/download/v0.2.2/curl_ios.xcframework.zip",
+            checksum: "e287e7b8791a2c48670a695f9dc109a6f6dec69ac9ae119f78a43892b7ea5e1a"
         ),
     ]
 )
