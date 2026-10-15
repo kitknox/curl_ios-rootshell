@@ -7,7 +7,7 @@ ios_system stream routing, repeated-invocation safety, and cooperative
 cancellation required by rootshell. The fork is maintained independently and
 does not automatically track subsequent upstream changes.
 
-The `curl_ios` framework includes curl 8.22.0, OpenSSL 3.5.4, and a pinned
+The `curl_ios` framework includes curl 8.23.0, OpenSSL 3.5.4, and a pinned
 nghttp2 checkout. It dynamically links the host application's `ios_system`
 framework and supports:
 
@@ -85,7 +85,7 @@ SPDX-License-Identifier: curl
 curl is a command-line tool for transferring data from or to a server using
 URLs. It supports these protocols: DICT, FILE, FTP, FTPS, GOPHER, GOPHERS,
 HTTP, HTTPS, IMAP, IMAPS, LDAP, LDAPS, MQTT, MQTTS, POP3, POP3S, RTSP, SCP,
-SFTP, SMB, SMBS, SMTP, SMTPS, TELNET, TFTP, WS and WSS.
+SFTP, SMTP, SMTPS, TELNET, TFTP, WS and WSS.
 
 Learn how to use curl by reading [the
 man page](https://curl.se/docs/manpage.html) or [everything
