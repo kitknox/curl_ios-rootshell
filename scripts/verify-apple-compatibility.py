@@ -19,11 +19,11 @@ OPENSSL_TARGETS = {
     "catalyst-x86_64": (6, "14.0", {"x86_64"}),
 }
 FRAMEWORK_SLICES = {
-    "ios-arm64": (2, "14.0", {"arm64"}),
-    "ios-arm64-simulator": (7, "14.0", {"arm64"}),
-    "xros-arm64": (11, "1.0", {"arm64"}),
-    "xros-arm64-simulator": (12, "1.0", {"arm64"}),
-    "ios-arm64_x86_64-maccatalyst": (6, "14.0", {"arm64", "x86_64"}),
+    "ios-arm64": (2, "18.0", {"arm64"}),
+    "ios-arm64-simulator": (7, "18.0", {"arm64"}),
+    "xros-arm64": (11, "26.0", {"arm64"}),
+    "xros-arm64-simulator": (12, "26.0", {"arm64"}),
+    "ios-arm64_x86_64-maccatalyst": (6, "18.0", {"arm64", "x86_64"}),
 }
 ATOMIC_SYMBOLS = tuple("_CRYPTO_atomic_" + suffix for suffix in (
     "add", "add64", "and", "or", "load", "load_int", "store",

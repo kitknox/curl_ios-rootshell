@@ -1,12 +1,12 @@
-// swift-tools-version: 5.9
+// swift-tools-version: 6.2
 import PackageDescription
 
 let package = Package(
     name: "curl_ios-rootshell",
     platforms: [
-        .iOS(.v14),
-        .macCatalyst(.v14),
-        .visionOS(.v1),
+        .iOS(.v18),
+        .macCatalyst(.v18),
+        .visionOS(.v26),
     ],
     products: [
         .library(name: "curl_ios", targets: ["curl_ios"]),

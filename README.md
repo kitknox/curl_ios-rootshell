@@ -11,20 +11,20 @@ The `curl_ios` framework includes curl 8.23.0, OpenSSL 3.5.4, and a pinned
 nghttp2 checkout. It dynamically links the host application's `ios_system`
 framework and supports:
 
-- iOS devices and arm64 simulators
-- Mac Catalyst on arm64 and x86_64
-- visionOS devices and arm64 simulators
+- iOS 18 devices and arm64 simulators
+- Mac Catalyst 18 on arm64 and x86_64
+- visionOS 26 devices and arm64 simulators
 
 ## Swift Package Manager
 
 Add `https://github.com/kitknox/curl_ios-rootshell.git` with an exact
-dependency on `0.2.1`, then link the `curl_ios` product. The package downloads
+dependency on `0.2.2`, then link the `curl_ios` product. The package downloads
 the public `curl_ios.xcframework.zip` release asset.
 
 ```swift
 .package(
     url: "https://github.com/kitknox/curl_ios-rootshell.git",
-    exact: "0.2.1"
+    exact: "0.2.2"
 )
 ```
 
@@ -39,11 +39,11 @@ Initialize the pinned nghttp2 source and place the `ios_system` and
 ```bash
 git submodule update --init
 cd ../ios_system
-swift run --package-path xcfs build ios_system
+xcrun swift run --package-path xcfs build ios_system
 cd ../openssl_ios
 OPENSSL_SOURCE_DIR=../openssl ./build.sh
 cd ../curl_ios
-swift run --package-path xcfs build
+xcrun swift run --package-path xcfs build
 ```
 
 `IOS_SYSTEM_SOURCE_DIR` and `OPENSSL_IOS_SOURCE_DIR` can override the sibling
@@ -65,7 +65,7 @@ python3 scripts/verify-apple-compatibility.py \
 Release maintainers publish a clean, audited build with:
 
 ```bash
-./scripts/release-rootshell.sh v0.2.1
+./scripts/release-rootshell.sh v0.2.2
 ```
 
 Report rootshell application problems in the

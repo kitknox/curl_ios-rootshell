@@ -46,7 +46,7 @@ git submodule status | grep -q '^+' && {
     exit 1
 }
 
-for command in gh swift xcodebuild cmake python3; do
+for command in gh xcrun xcodebuild cmake python3; do
     command -v "$command" >/dev/null || {
         echo "error: required command not found: $command" >&2
         exit 1
@@ -71,7 +71,7 @@ git -C "$openssl_ios_repo" diff --quiet && git -C "$openssl_ios_repo" diff --cac
 }
 openssl_wrapper_revision="$(git -C "$openssl_ios_repo" rev-parse HEAD)"
 
-ios_system_revision="$(git -C "$ios_system_repo" rev-parse 'v0.1.0^{commit}')"
+ios_system_revision="$(git -C "$ios_system_repo" rev-parse 'v0.1.1^{commit}')"
 openssl_revision="$(git -C "$openssl_repo" rev-parse 'openssl-3.5.4^{commit}')"
 temp_root="$(mktemp -d "${TMPDIR:-/tmp}/curl-rootshell-release.XXXXXX")"
 git -C "$ios_system_repo" worktree add --detach "$temp_root/ios_system" "$ios_system_revision"
@@ -80,7 +80,7 @@ git -C "$openssl_repo" worktree add --detach "$temp_root/openssl" "$openssl_revi
 echo "Building ios_system at $ios_system_revision"
 (
     cd "$temp_root/ios_system"
-    swift run --package-path xcfs build ios_system
+    xcrun swift run --package-path xcfs build ios_system
 )
 
 echo "Building OpenSSL at $openssl_revision"
@@ -92,7 +92,7 @@ python3 "$script_dir/verify-apple-compatibility.py" \
 echo "Building curl"
 IOS_SYSTEM_SOURCE_DIR="$temp_root/ios_system" \
 OPENSSL_IOS_SOURCE_DIR="$openssl_ios_repo" \
-swift run --package-path xcfs build
+xcrun swift run --package-path xcfs build
 
 xcframework="$repo_root/.build/curl_ios.xcframework"
 asset="$repo_root/.build/curl_ios.xcframework.zip"
@@ -130,13 +130,13 @@ python3 "$script_dir/verify-apple-compatibility.py" --xcframework "$xcframework"
 
 printf '\nOpenSSL wrapper revision: `%s`\n' "$openssl_wrapper_revision" >> "$release_notes"
 
-checksum="$(swift package compute-checksum "$asset")"
+checksum="$(xcrun swift package compute-checksum "$asset")"
 VERSION="$version" CHECKSUM="$checksum" perl -0pi -e '
     s{/releases/download/v[^/]+/curl_ios\.xcframework\.zip}{/releases/download/$ENV{VERSION}/curl_ios.xcframework.zip};
     s{checksum: "[a-f0-9]+"}{checksum: "$ENV{CHECKSUM}"};
 ' Package.swift
 
-swift package dump-package >/dev/null
+xcrun swift package dump-package >/dev/null
 git diff --check
 git add Package.swift
 if ! git diff --cached --quiet; then

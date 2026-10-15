@@ -50,9 +50,9 @@ let platforms: [PlatformConfig] = [
         name: "iPhoneOS",
         sdk: "iphoneos",
         architectures: ["arm64"],
-        minVersionFlag: "-miphoneos-version-min=14.0",
+        minVersionFlag: "-miphoneos-version-min=18.0",
         cmakeSystemName: "iOS",
-        cmakeDeploymentTarget: "14.0",
+        cmakeDeploymentTarget: "18.0",
         supportedPlatformKey: "iPhoneOS",
         isCatalyst: false,
         opensslSlice: "ios-arm64",
@@ -62,9 +62,9 @@ let platforms: [PlatformConfig] = [
         name: "iPhoneSimulator",
         sdk: "iphonesimulator",
         architectures: ["arm64"],
-        minVersionFlag: "-mios-simulator-version-min=14.0",
+        minVersionFlag: "-mios-simulator-version-min=18.0",
         cmakeSystemName: "iOS",
-        cmakeDeploymentTarget: "14.0",
+        cmakeDeploymentTarget: "18.0",
         supportedPlatformKey: "iPhoneSimulator",
         isCatalyst: false,
         opensslSlice: "ios-arm64-simulator",
@@ -74,9 +74,9 @@ let platforms: [PlatformConfig] = [
         name: "Catalyst",
         sdk: "macosx",
         architectures: ["arm64", "x86_64"],
-        minVersionFlag: "-target {arch}-apple-ios14.0-macabi",
+        minVersionFlag: "-target {arch}-apple-ios18.0-macabi",
         cmakeSystemName: "iOS",
-        cmakeDeploymentTarget: "14.0",
+        cmakeDeploymentTarget: "18.0",
         supportedPlatformKey: "MacOSX",
         isCatalyst: true,
         opensslSlice: "ios-arm64_x86_64-maccatalyst",
@@ -86,9 +86,9 @@ let platforms: [PlatformConfig] = [
         name: "xros",
         sdk: "xros",
         architectures: ["arm64"],
-        minVersionFlag: "-target arm64-apple-xros1.0",
+        minVersionFlag: "-target arm64-apple-xros26.0",
         cmakeSystemName: "visionOS",
-        cmakeDeploymentTarget: "1.0",
+        cmakeDeploymentTarget: "26.0",
         supportedPlatformKey: "XROS",
         isCatalyst: false,
         opensslSlice: "xros-arm64",
@@ -98,9 +98,9 @@ let platforms: [PlatformConfig] = [
         name: "xrsimulator",
         sdk: "xrsimulator",
         architectures: ["arm64"],
-        minVersionFlag: "-target arm64-apple-xros1.0-simulator",
+        minVersionFlag: "-target arm64-apple-xros26.0-simulator",
         cmakeSystemName: "visionOS",
-        cmakeDeploymentTarget: "1.0",
+        cmakeDeploymentTarget: "26.0",
         supportedPlatformKey: "XRSimulator",
         isCatalyst: false,
         opensslSlice: "xros-arm64-simulator",
@@ -243,9 +243,9 @@ func buildCurl(sourceRoot: String, platform: PlatformConfig, arch: String,
     var extraCMakeFlags = ""
 
     if platform.isCatalyst {
-        cmakeCFlags += " -target \(arch)-apple-ios14.0-macabi"
+        cmakeCFlags += " -target \(arch)-apple-ios\(platform.cmakeDeploymentTarget)-macabi"
         cmakeCFlags += " -iframework \(sdk)/System/iOSSupport/System/Library/Frameworks"
-        extraCMakeFlags += " -DCMAKE_C_COMPILER_TARGET=\(arch)-apple-ios14.0-macabi"
+        extraCMakeFlags += " -DCMAKE_C_COMPILER_TARGET=\(arch)-apple-ios\(platform.cmakeDeploymentTarget)-macabi"
     } else if platform.sdk == "xros" || platform.sdk == "xrsimulator" {
         cmakeCFlags += " \(versionFlag)"
     } else {
@@ -340,7 +340,7 @@ func buildCurlTool(sourceRoot: String, platform: PlatformConfig, arch: String,
     cFlags += " -DHAVE_CONFIG_H"
 
     if platform.isCatalyst {
-        cFlags += " -target \(arch)-apple-ios14.0-macabi"
+        cFlags += " -target \(arch)-apple-ios\(platform.cmakeDeploymentTarget)-macabi"
         cFlags += " -iframework \(sdk)/System/iOSSupport/System/Library/Frameworks"
     }
 
@@ -392,7 +392,7 @@ func linkFramework(sourceRoot: String, platform: PlatformConfig, arch: String,
     linkCmd += " -isysroot \(sdk)"
 
     if platform.isCatalyst {
-        linkCmd += " -target \(arch)-apple-ios14.0-macabi"
+        linkCmd += " -target \(arch)-apple-ios\(platform.cmakeDeploymentTarget)-macabi"
         linkCmd += " -iframework \(sdk)/System/iOSSupport/System/Library/Frameworks"
     }
 
@@ -449,7 +449,7 @@ func createFrameworkBundle(
             <key>CFBundlePackageType</key>
             <string>FMWK</string>
             <key>CFBundleShortVersionString</key>
-            <string>8.22.0</string>
+            <string>8.23.0</string>
             <key>CFBundleSupportedPlatforms</key>
             <array>
                 <string>\(platform.supportedPlatformKey)</string>
@@ -457,7 +457,7 @@ func createFrameworkBundle(
             <key>CFBundleVersion</key>
             <string>1</string>
             <key>MinimumOSVersion</key>
-            <string>14.0</string>
+            <string>\(platform.cmakeDeploymentTarget)</string>
         </dict>
         </plist>
         """
@@ -657,7 +657,7 @@ let releaseNotes = """
 
     ## Build Info
 
-    - curl version: 8.22.0
+    - curl version: 8.23.0
     - OpenSSL: 3.5.4
     - nghttp2: 1.68.90
     - HTTP/2 support: yes
