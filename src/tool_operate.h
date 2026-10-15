@@ -82,6 +82,10 @@ struct per_transfer {
 CURLcode operate(int argc, argv_item_t argv[]);
 void single_transfer_cleanup(void);
 
+#if TARGET_OS_IPHONE
+extern __thread struct per_transfer *transfers; /* first node */
+#else
 extern struct per_transfer *transfers; /* first node */
+#endif
 
 #endif /* HEADER_CURL_TOOL_OPERATE_H */

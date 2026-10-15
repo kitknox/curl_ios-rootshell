@@ -184,8 +184,13 @@ static curl_off_t VmsSpecialSize(const char *name,
 }
 #endif /* __VMS */
 
+#if TARGET_OS_IPHONE
+__thread struct per_transfer *transfers; /* first node */
+static __thread struct per_transfer *transfersl; /* last node */
+#else
 struct per_transfer *transfers; /* first node */
 static struct per_transfer *transfersl; /* last node */
+#endif
 
 /* add_per_transfer creates a new 'per_transfer' node in the linked
    list of transfers */
@@ -1553,7 +1558,11 @@ static CURLcode single_transfer(struct OperationConfig *config,
   return create_single(config, share, state, added, skipped);
 }
 
+#if TARGET_OS_IPHONE
+static __thread long all_added;
+#else
 static long all_added; /* number of easy handles currently added */
+#endif
 
 /*
  * add_parallel_transfers() sets 'morep' to TRUE if there are more transfers
@@ -2445,6 +2454,12 @@ CURLcode operate(int argc, argv_item_t argv[])
   const char *first_arg;
   char *curlrc_path = NULL;
   bool found_curlrc = FALSE;
+
+#if TARGET_OS_IPHONE
+  /* drop state an aborted invocation on this thread left behind */
+  transfers = transfersl = NULL;
+  all_added = 0;
+#endif
 
   first_arg = argc > 1 ? convert_tchar_to_UTF8(argv[1]) : NULL;
 
