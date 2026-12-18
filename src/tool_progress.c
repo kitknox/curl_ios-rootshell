@@ -30,7 +30,7 @@
    but never longer than 5 columns (+ one zero byte).
    Add suffix k, M, G when suitable...
 
-   Unit test 1622
+   @unittest 1622
  */
 UNITTEST char *max5data(curl_off_t bytes, char *max5, size_t mlen)
 {
@@ -64,6 +64,15 @@ UNITTEST char *max5data(curl_off_t bytes, char *max5, size_t mlen)
   return max5;
 }
 
+static void add_offt(curl_off_t *val, curl_off_t add)
+{
+  if(CURL_OFF_T_MAX - *val < add)
+    /* maxed out! */
+    *val = CURL_OFF_T_MAX;
+  else
+    *val += add;
+}
+
 int xferinfo_cb(void *clientp,
                 curl_off_t dltotal,
                 curl_off_t dlnow,
@@ -74,6 +83,9 @@ int xferinfo_cb(void *clientp,
   struct OperationConfig *config = per->config;
   per->dltotal = dltotal;
   per->dlnow = dlnow;
+  if(dltotal)
+    add_offt(&per->dltotal, per->dlretry);
+  add_offt(&per->dlnow, per->dlretry);
   per->ultotal = ultotal;
   per->ulnow = ulnow;
 
@@ -95,7 +107,7 @@ int xferinfo_cb(void *clientp,
 
 /* Provide a time string that is 8 letters long (plus the zero byte)
 
-   Unit test 1622
+   @unittest 1622
  */
 UNITTEST void timebuf(char *r, size_t rlen, curl_off_t seconds)
 {
@@ -134,13 +146,13 @@ UNITTEST void timebuf(char *r, size_t rlen, curl_off_t seconds)
 
 #include <TargetConditionals.h>
 #if TARGET_OS_IPHONE
-static __thread curl_off_t all_dltotal = 0;
-static __thread curl_off_t all_ultotal = 0;
+static __thread curl_off_t all_dltotal_done = 0;
+static __thread curl_off_t all_ultotal_done = 0;
 static __thread curl_off_t all_dlalready = 0;
 static __thread curl_off_t all_ulalready = 0;
 #else
-static curl_off_t all_dltotal = 0;
-static curl_off_t all_ultotal = 0;
+static curl_off_t all_dltotal_done = 0;
+static curl_off_t all_ultotal_done = 0;
 static curl_off_t all_dlalready = 0;
 static curl_off_t all_ulalready = 0;
 #endif
@@ -155,20 +167,24 @@ struct speedcount {
 static __thread unsigned int speedindex;
 static __thread bool indexwrapped;
 static __thread struct speedcount speedstore[SPEEDCNT];
+static __thread struct curltime stamp;
+static __thread bool header;
+
+/* ios_system may run another curl_main on the same worker thread. */
+void progress_reset_session(void)
+{
+  all_dltotal_done = all_ultotal_done = 0;
+  all_dlalready = all_ulalready = 0;
+  speedindex = 0;
+  indexwrapped = header = FALSE;
+  memset(speedstore, 0, sizeof(speedstore));
+  memset(&stamp, 0, sizeof(stamp));
+}
 #else
 static unsigned int speedindex;
 static bool indexwrapped;
 static struct speedcount speedstore[SPEEDCNT];
 #endif
-
-static void add_offt(curl_off_t *val, curl_off_t add)
-{
-  if(CURL_OFF_T_MAX - *val < add)
-    /* maxed out! */
-    *val = CURL_OFF_T_MAX;
-  else
-    *val += add;
-}
 
 /*
    |DL% UL%  Dled  Uled  Xfers  Live Total     Current  Left    Speed
@@ -176,10 +192,7 @@ static void add_offt(curl_off_t *val, curl_off_t add)
  */
 bool progress_meter(CURLM *multi, struct curltime *start, bool final)
 {
-#if TARGET_OS_IPHONE
-  static __thread struct curltime stamp;
-  static __thread bool header = FALSE;
-#else
+#if !TARGET_OS_IPHONE
   static struct curltime stamp;
   static bool header = FALSE;
 #endif
@@ -209,6 +222,8 @@ bool progress_meter(CURLM *multi, struct curltime *start, bool final)
     struct per_transfer *per;
     curl_off_t all_dlnow = 0;
     curl_off_t all_ulnow = 0;
+    curl_off_t all_dltotal = all_dltotal_done;
+    curl_off_t all_ultotal = all_ultotal_done;
     curl_off_t xfers_added = 0;
     curl_off_t xfers_running = 0;
     bool dlknown = TRUE;
@@ -226,18 +241,12 @@ bool progress_meter(CURLM *multi, struct curltime *start, bool final)
       add_offt(&all_ulnow, per->ulnow);
       if(!per->dltotal)
         dlknown = FALSE;
-      else if(!per->dltotal_added) {
-        /* only add this amount once */
+      else
         add_offt(&all_dltotal, per->dltotal);
-        per->dltotal_added = TRUE;
-      }
       if(!per->ultotal)
         ulknown = FALSE;
-      else if(!per->ultotal_added) {
-        /* only add this amount once */
+      else
         add_offt(&all_ultotal, per->ultotal);
-        per->ultotal_added = TRUE;
-      }
     }
     if(dlknown && all_dltotal)
       curl_msnprintf(dlpercen, sizeof(dlpercen), "%3" CURL_FORMAT_CURL_OFF_T,
@@ -336,12 +345,18 @@ void progress_finalize(struct per_transfer *per)
   /* get the numbers before this transfer goes away */
   add_offt(&all_dlalready, per->dlnow);
   add_offt(&all_ulalready, per->ulnow);
-  if(!per->dltotal_added) {
-    add_offt(&all_dltotal, per->dltotal);
-    per->dltotal_added = TRUE;
-  }
-  if(!per->ultotal_added) {
-    add_offt(&all_ultotal, per->ultotal);
-    per->ultotal_added = TRUE;
-  }
+  add_offt(&all_dltotal_done, per->dltotal);
+  add_offt(&all_ultotal_done, per->ultotal);
+}
+
+void progress_reset_retry(struct per_transfer *per)
+{
+  per->dlnow = per->dlretry;
+  per->ulnow = 0;
+  per->dltotal = 0;
+  per->ultotal = 0;
+
+  /* Discarded bytes can make the counters decrease between samples. */
+  speedindex = 0;
+  indexwrapped = FALSE;
 }

@@ -206,6 +206,7 @@ int Curl_pgrsDone(struct Curl_easy *data, const struct curltime *pnow)
   return 0;
 }
 
+/* @unittest 1606 */
 void Curl_pgrsReset(struct Curl_easy *data)
 {
   Curl_pgrsSetUploadCounter(data, 0);
@@ -265,6 +266,8 @@ static const char *pgrs_timer_name(timerid timer)
 
 /*
  * Curl_pgrsTimeWas(). Store the timestamp time at the given label.
+ *
+ * @unittest 1399
  */
 void Curl_pgrsTimeWas(struct Curl_easy *data, timerid timer,
                       struct curltime timestamp)
@@ -347,14 +350,13 @@ void Curl_pgrsTimeWas(struct Curl_easy *data, timerid timer,
 /*
  * Curl_pgrsTime(). Store the current time at the given label. This fetches a
  * fresh "now" and returns it.
- *
- * @unittest: 1399
  */
 void Curl_pgrsTime(struct Curl_easy *data, timerid timer)
 {
   Curl_pgrsTimeWas(data, timer, *Curl_pgrs_now(data));
 }
 
+/* @unittest 1399 */
 void Curl_pgrsStart(struct Curl_easy *data, const struct curltime *pnow)
 {
   struct Progress *p = &data->progress;

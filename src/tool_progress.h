@@ -31,11 +31,16 @@ int xferinfo_cb(void *clientp,
                 curl_off_t ultotal,
                 curl_off_t ulnow);
 
+#if TARGET_OS_IPHONE
+void progress_reset_session(void);
+#endif
+
 bool progress_meter(CURLM *multi,
                     struct curltime *start,
                     bool final);
 struct per_transfer;
 void progress_finalize(struct per_transfer *per);
+void progress_reset_retry(struct per_transfer *per);
 
 #ifdef UNITTESTS
 UNITTEST char *max5data(curl_off_t bytes, char *max5, size_t mlen);

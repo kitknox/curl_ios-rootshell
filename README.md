@@ -7,7 +7,7 @@ ios_system stream routing, repeated-invocation safety, and cooperative
 cancellation required by rootshell. The fork is maintained independently and
 does not automatically track subsequent upstream changes.
 
-The `curl_ios` framework includes curl 8.23.0, OpenSSL 3.5.4, and a pinned
+The local `curl_ios` build includes curl 8.24.0, OpenSSL 3.5.10, and a pinned
 nghttp2 checkout. It dynamically links the host application's `ios_system`
 framework and supports:
 
@@ -40,8 +40,9 @@ Initialize the pinned nghttp2 source and place the `ios_system` and
 git submodule update --init
 cd ../ios_system
 xcrun swift run --package-path xcfs build ios_system
+git -C ../openssl checkout openssl-3.5.10
 cd ../openssl_ios
-OPENSSL_SOURCE_DIR=../openssl ./build.sh
+OPENSSL_SOURCE_DIR="$PWD/../openssl" ./build.sh
 cd ../curl_ios
 xcrun swift run --package-path xcfs build
 ```
@@ -62,10 +63,19 @@ python3 scripts/verify-apple-compatibility.py \
   --xcframework .build/curl_ios.xcframework
 ```
 
+On Apple silicon, run the session tests with a built `ios_system` checkout.
+They exercise concurrent commands, output routing, worker reuse, retries
+and cancellation against a loopback HTTP server.
+
+```bash
+python3 scripts/test_curl_sessions.py
+python3 scripts/test_curl_sessions.py --simulator <booted-udid>
+```
+
 Release maintainers publish a clean, audited build with:
 
 ```bash
-./scripts/release-rootshell.sh v0.2.2
+./scripts/release-rootshell.sh v0.2.3
 ```
 
 Report rootshell application problems in the

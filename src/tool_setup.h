@@ -55,6 +55,8 @@ extern FILE *tool_stderr;
 #define stdout thread_stdout
 #undef stdin
 #define stdin thread_stdin
+#undef puts
+#define puts(s) fprintf(thread_stdout, "%s\n", (s))
 #undef printf
 #define printf(...) fprintf(thread_stdout, ##__VA_ARGS__)
 #undef STDIN_FILENO

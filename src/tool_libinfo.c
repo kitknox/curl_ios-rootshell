@@ -24,6 +24,9 @@
 #include "tool_setup.h"
 
 #include "tool_libinfo.h"
+#if TARGET_OS_IPHONE
+#include <pthread.h>
+#endif
 
 /* global variable definitions, for libcurl runtime info */
 
@@ -131,7 +134,11 @@ size_t feature_count;
  * the latter is not returned by curl_version_info(), it is built from
  * the returned features bit mask.
  */
+#if TARGET_OS_IPHONE
+static CURLcode init_libcurl_info(void)
+#else
 CURLcode get_libcurl_info(void)
+#endif
 {
   CURLcode result = CURLE_OK;
   const char * const *builtin;
@@ -170,7 +177,6 @@ CURLcode get_libcurl_info(void)
   }
 
   /* Identify features we are interested in. */
-  feature_count = 0;
   for(builtin = feature_names; *builtin; builtin++) {
     const struct feature_name_presentp *p;
 
@@ -185,6 +191,23 @@ CURLcode get_libcurl_info(void)
 
   return CURLE_OK;
 }
+
+#if TARGET_OS_IPHONE
+/* Concurrent commands share one linked libcurl and its feature tables. */
+static CURLcode info_result = CURLE_FAILED_INIT;
+
+static void init_info_once(void)
+{
+  info_result = init_libcurl_info();
+}
+
+CURLcode get_libcurl_info(void)
+{
+  static pthread_once_t once = PTHREAD_ONCE_INIT;
+  pthread_once(&once, init_info_once);
+  return info_result;
+}
+#endif
 
 /* Tokenize a protocol name.
  * Return the address of the protocol name listed by the library, or NULL if
