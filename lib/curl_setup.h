@@ -1679,4 +1679,11 @@ void curlx_memzero_low(void *buf, size_t size);
 void curlx_memzero(void *buf, size_t size);
 void curlx_strzero(void *buf);
 
+#ifdef CURL_IOS_SYSTEM
+/* Both curl_getenv (CA paths and proxies) and direct tool lookups must
+ * read the current command's environment, including temporary exports. */
+extern char *ios_getenv(const char *name);
+#define getenv ios_getenv
+#endif
+
 #endif /* HEADER_CURL_SETUP_H */

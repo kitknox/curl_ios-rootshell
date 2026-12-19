@@ -71,7 +71,7 @@ git -C "$openssl_ios_repo" diff --quiet && git -C "$openssl_ios_repo" diff --cac
 }
 openssl_wrapper_revision="$(git -C "$openssl_ios_repo" rev-parse HEAD)"
 
-ios_system_revision="$(git -C "$ios_system_repo" rev-parse 'v0.1.1^{commit}')"
+ios_system_revision="$(git -C "$ios_system_repo" rev-parse 'v0.1.5^{commit}')"
 openssl_revision="$(git -C "$openssl_repo" rev-parse 'openssl-3.5.10^{commit}')"
 temp_root="$(mktemp -d "${TMPDIR:-/tmp}/curl-rootshell-release.XXXXXX")"
 git -C "$ios_system_repo" worktree add --detach "$temp_root/ios_system" "$ios_system_revision"

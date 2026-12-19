@@ -18,13 +18,13 @@ framework and supports:
 ## Swift Package Manager
 
 Add `https://github.com/kitknox/curl_ios-rootshell.git` with an exact
-dependency on `0.2.2`, then link the `curl_ios` product. The package downloads
+dependency on `0.2.4`, then link the `curl_ios` product. The package downloads
 the public `curl_ios.xcframework.zip` release asset.
 
 ```swift
 .package(
     url: "https://github.com/kitknox/curl_ios-rootshell.git",
-    exact: "0.2.2"
+    exact: "0.2.4"
 )
 ```
 
@@ -63,7 +63,7 @@ python3 scripts/verify-apple-compatibility.py \
   --xcframework .build/curl_ios.xcframework
 ```
 
-On Apple silicon, run the session tests with a built `ios_system` checkout.
+On Apple silicon, run the session tests with a built `ios_system` v0.1.5 checkout.
 They exercise concurrent commands, output routing, worker reuse, retries
 and cancellation against a loopback HTTP server.
 
@@ -75,7 +75,7 @@ python3 scripts/test_curl_sessions.py --simulator <booted-udid>
 Release maintainers publish a clean, audited build with:
 
 ```bash
-./scripts/release-rootshell.sh v0.2.3
+./scripts/release-rootshell.sh v0.2.4
 ```
 
 Report rootshell application problems in the

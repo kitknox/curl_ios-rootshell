@@ -14,6 +14,9 @@
   } while (0)
 
 extern int curl_main(int, char **);
+extern char *curl_getenv(const char *);
+extern void curl_free(void *);
+extern int ios_setenv(const char *, const char *, int);
 extern void ios_switchSession(const void *);
 extern void ios_setStreams(FILE *, FILE *, FILE *);
 extern void *ios_session_get(const void *);
@@ -46,6 +49,10 @@ static void *run(void *key) {
     ios_setStreams(stdin, out, err);
     int stop = id == 0 && i == 1;
     snprintf(want, sizeof want, "worker%d-%d", id, i);
+    CHECK(ios_setenv("SSL_CERT_FILE", want, 1) == 0);
+    char *ca = curl_getenv("SSL_CERT_FILE");
+    CHECK(ca && !strcmp(ca, want));
+    curl_free(ca);
     snprintf(url, sizeof url, "%s/%s", base, stop ? "slow" : want);
     char *ver[] = {"curl", "-q", "--version", NULL};
     char *args[] = {"curl",       "-q",         "--noproxy", "*",

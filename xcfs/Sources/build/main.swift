@@ -239,7 +239,7 @@ func buildCurl(sourceRoot: String, platform: PlatformConfig, arch: String,
     let versionFlag = minVersionFlag(for: platform, arch: arch)
 
     // Platform-specific CMake flags
-    var cmakeCFlags = "-DHAVE_FSETXATTR_6=0 -DHAVE_FSETXATTR_5=0"
+    var cmakeCFlags = "-DCURL_IOS_SYSTEM -DHAVE_FSETXATTR_6=0 -DHAVE_FSETXATTR_5=0"
     var extraCMakeFlags = ""
 
     if platform.isCatalyst {
@@ -337,7 +337,7 @@ func buildCurlTool(sourceRoot: String, platform: PlatformConfig, arch: String,
 
     var cFlags = "-arch \(arch) \(versionFlag) -isysroot \(sdk) -O2"
     cFlags += " \(includeFlags)"
-    cFlags += " -DHAVE_CONFIG_H"
+    cFlags += " -DHAVE_CONFIG_H -DCURL_IOS_SYSTEM"
 
     if platform.isCatalyst {
         cFlags += " -target \(arch)-apple-ios\(platform.cmakeDeploymentTarget)-macabi"
